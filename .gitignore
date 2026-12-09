@@ -4,8 +4,6 @@
  
 # Python
 __pycache__/
-*.py[cod]
-*.egg-info/
 .venv/
 venv/
  
@@ -19,4 +17,26 @@ venv/
 .vscode/
 .idea/
 *.swp
+.DS_Store
+
+**/cmake-build-*/
+**/CMakeCache.txt
+**/CMakeFiles/
+**/compile_commands.json
+
+*.o
+*.so
+*.a
+*.out
+
+__pycache__/
+*.pyc
+
+.vscode/
+.idea/
+*.swp
+*~
+
+.claude/
+
 .DS_Store
