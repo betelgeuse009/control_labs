@@ -13,17 +13,11 @@ venv/
 *.pem
 *.key
  
-# Editors / OS
-.vscode/
-.idea/
-*.swp
-.DS_Store
-
 **/cmake-build-*/
 **/CMakeCache.txt
 **/CMakeFiles/
 **/compile_commands.json
-
+*.md
 *.o
 *.so
 *.a
