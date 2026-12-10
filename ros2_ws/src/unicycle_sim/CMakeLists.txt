@@ -18,6 +18,7 @@ find_package(tf2_geometry_msgs REQUIRED)
 # add_executable(<target_name> <source files>) compiles these .cpp files
 # into a binary named <target_name>.
 add_executable(unicycle_simulator src/unicycle_simulator_node.cpp)
+add_executable(cmd_generator src/cmd_generator.cpp)
 
 # ament_target_dependencies links the ROS 2 packages found above into this
 # target, so #include "rclcpp/rclcpp.hpp" etc. actually resolve at link time.
@@ -30,11 +31,24 @@ ament_target_dependencies(unicycle_simulator
   tf2_geometry_msgs
 )
 
+ament_target_dependencies(cmd_generator
+  rclcpp
+  nav_msgs
+  geometry_msgs
+  rosgraph_msgs
+  tf2
+  tf2_geometry_msgs
+)
 # install(TARGETS ...) tells colcon to copy the built binary into
 # install/unicycle_sim/lib/unicycle_sim/, which is where `ros2 run` and
 # launch files look for it.
 install(TARGETS
   unicycle_simulator
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(TARGETS
+  cmd_generator
   DESTINATION lib/${PROJECT_NAME}
 )
 
