@@ -1,3 +1,4 @@
+#include <chrono>
 #include <memory>
 #include <rclcpp/executors.hpp>
 #include <rclcpp/logging.hpp>
@@ -18,11 +19,15 @@ public:
     [this]()-> void {
         RCLCPP_INFO(this->get_logger(), "Timer callback tick: %d",this->tick_count_++);
       };
+
+  auto clock_period = std::chrono::duration<double>(0.1);
+  clock_timer_ = this->create_wall_timer(clock_period,timer_callback);
+
   }
 private:
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr cmd_publisher;
   rclcpp::TimerBase::SharedPtr clock_timer_;
-  int tick_count;
+  int tick_count_ = 0;
   
 
 };
