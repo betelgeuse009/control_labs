@@ -7,8 +7,9 @@
 #include <rclcpp/time.hpp>
 #include <rclcpp/utilities.hpp>
 #include <geometry_msgs/msg/twist.hpp>
-#include "geometry_msgs/msg/twist.hpp"
-#include "std_msgs/msg/string.hpp"
+#include "nav_msgs/msg/odometry.hpp"
+#include <optional>
+
 class CommandGenerator : public rclcpp::Node
 {
 public:
@@ -26,7 +27,14 @@ public:
 
   auto timer_callback = 
     [this]()-> void {
-        double t = (now()- this->start_t).seconds();
+        if (!odom_received){
+          return;
+        }
+        if (!start_t){
+          start_t = now();
+        }
+        
+        double t = (now()- this->start_t.value()).seconds();
         RCLCPP_DEBUG(this->get_logger(), "Timer callback : %f , parameters a=%f, T=%f ", t, a_, T_);
         
         double w0 = 2*M_PI / T_;
@@ -48,11 +56,23 @@ public:
   auto clock_period = std::chrono::duration<double>(0.1);
   clock_timer_ = this->create_wall_timer(clock_period,timer_callback);
 
+  auto sub_callback =
+    [this](nav_msgs::msg::Odometry::SharedPtr)-> void {
+        if(!odom_received){
+          odom_received = true;
+          RCLCPP_INFO(this->get_logger(), "Odometry received starting.");
+          odom_sub_.reset();
+        }
+      };
+  odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>("/odom", 10, sub_callback);
+
   }
 private:
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr cmd_publisher;
+  rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
   rclcpp::TimerBase::SharedPtr clock_timer_;
-  rclcpp::Time start_t = now();
+  std::optional<rclcpp::Time >start_t;
+  bool odom_received = false;
   double a_;
   double T_;
   
